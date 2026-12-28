@@ -430,6 +430,23 @@ code{font-family:'Courier New',monospace;background:var(--s2);color:var(--au3);p
   .main{margin-left:0;margin-top:0;}
 }
 </style>
+<style>
+/* visual no padrão da Avaliação de Desempenho */
+:root{--bg:#f5f1ea;--hdr:92px;--r:12px}
+body{font-family:'Manrope','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card{box-shadow:0 1px 2px rgba(20,24,40,.05),0 6px 20px rgba(20,24,40,.06)}
+@media(min-width:1000px){
+ header{top:14px;left:24px;right:24px;height:66px;border-radius:22px;background:#766e65;border:1px solid rgba(214,174,110,.45);box-shadow:0 8px 24px rgba(60,45,30,.18);color:#fff}
+ header .bn{color:#fff!important}header .h-mid{visibility:hidden}header .uro{display:none}
+ header .uch{background:transparent;border-color:rgba(214,174,110,.6)}header .unm{color:#fff}
+ .chipbar{top:15px;left:260px;right:300px;bottom:auto;width:auto;height:64px;z-index:301;display:flex;flex-direction:row;align-items:center;justify-content:safe center;gap:2px;padding:0;background:transparent;border:0;box-shadow:none;overflow-x:auto;overflow-y:hidden}
+ .chipbar .snav-lbl,.chipbar .chip-user,.chipbar .chip-divider{display:none}
+ .chipbar .cnav{width:auto;flex-shrink:0;height:44px;padding:0 10px;margin:0;color:#fff;background:transparent;border:0;box-shadow:none;border-radius:10px}
+ .chipbar .cnav:hover{background:rgba(255,255,255,.12);color:#fff}
+ .chipbar .cnav.on{color:#e7bd7c;background:rgba(255,255,255,.08);box-shadow:none}
+ .main{margin-left:0;margin-top:var(--hdr)}
+}
+</style>
 </head>
 <body>
 
@@ -970,6 +987,7 @@ async function sincronizar(){
 }
 function salvar(){
   if(!carregado)return;
+  sujo=false;
   pendentes++;
   fila=fila.then(sincronizar).catch(e=>{console.error(e);toast('NÃO salvou no banco: '+e.message+'. Verifique a internet e clique em Salvar de novo.','er');}).finally(()=>pendentes--);
 }
@@ -991,7 +1009,11 @@ async function carregarUsuarios(){
 }
 async function carregar(){
   carregado=false;
-  const rows=await lerTudo();
+  aplicar(await lerTudo());
+  await carregarUsuarios();
+  carregado=true;
+}
+function aplicar(rows){
   S.funcionarios=[];S.hist=[];MAPAS.forEach(c=>S[c]={});S.cfgMeta={titulo:'',desc:'',b100:10,b80:5};
   snap=new Map();
   rows.forEach(r=>{
@@ -1003,8 +1025,36 @@ async function carregar(){
   });
   S.funcionarios.sort((a,b)=>a._i-b._i);S.funcionarios.forEach(f=>delete f._i);
   S.hist.sort((a,b)=>b._id.localeCompare(a._id));S.hist=S.hist.slice(0,1000);
-  await carregarUsuarios();
-  carregado=true;
+}
+
+// ── ATUALIZAÇÃO AUTOMÁTICA ──
+let canal=null,tmr=null,sujo=false,lendo=false;
+const ocupado=()=>pendentes>0||sujo||lendo||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+function agendar(ms){clearTimeout(tmr);tmr=setTimeout(atualizar,ms);}
+async function atualizar(){
+  if(!S.logado||!carregado)return;
+  if(ocupado())return agendar(3000);
+  lendo=true;
+  try{
+    const rows=await lerTudo();
+    lendo=false;
+    if(ocupado())return agendar(3000);
+    if(rows.length===snap.size&&rows.every(r=>snap.get(idLinha(r))===assinatura(r)))return;
+    const antes=new Set(S.hist.map(h=>h._id));
+    aplicar(rows);
+    renderBase();rSF();updKpi();
+    const nb=document.querySelector('.chipbar .cnav.on');if(nb)go(nb.id.slice(3));
+    const novos=S.hist.filter(h=>!antes.has(h._id)&&h.usr!==S.logado.user);
+    if(novos.length)toast(novos.length===1?novos[0].usr+' alterou: '+novos[0].nm+' ('+novos[0].setor+')':novos.length+' novas movimentações da liderança');
+  }catch(e){console.error(e);agendar(10000);}
+  finally{lendo=false;}
+}
+function ligarAoVivo(){
+  if(canal)return;
+  canal=SB.channel('dp').on('postgres_changes',{event:'*',schema:'public',table:'bfrh_dados'},()=>agendar(1200)).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)agendar(300);});
+  setInterval(()=>{if(!document.hidden)atualizar();},60000);
+  document.querySelector('.main').addEventListener('input',e=>{if(e.target.closest('table'))sujo=true;});
 }
 
 // Uma única vez: envia os dados antigos deste navegador, sem sobrescrever o que já está no banco
@@ -1044,7 +1094,7 @@ async function entrar(id){
     const ini=u.user.split('.').map(p=>p[0]?.toUpperCase()).join('').slice(0,2)||u.user[0].toUpperCase();
     document.getElementById('uAv').textContent=ini;document.getElementById('uNm').textContent=u.user;document.getElementById('uRo').textContent=u.perfil==='rh'?'🔑 RH':'👤 Gestor';
     document.querySelectorAll('.rh-only').forEach(el=>el.style.display=u.perfil==='rh'?'':'none');
-    migrarLocal();initApp();toast('Bem-vindo, '+u.user+'!');
+    migrarLocal();initApp();ligarAoVivo();toast('Bem-vindo, '+u.user+'!');
   }catch(e){console.error(e);S.logado=null;toast('Erro ao carregar os dados: '+e.message,'er');}
 }
 async function fazerLogin(){
@@ -1059,6 +1109,7 @@ document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='
 
 // ── NAV ──
 function go(id){
+  sujo=false;
   // alias mapping: nav id → page id
   const alias={conta:'banco',usuarios:'users',mix:'mix',hist:'hist',dash:'dash',coprt:'coprt'};
   const pgId=alias[id]||id;
