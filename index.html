@@ -432,7 +432,8 @@ code{font-family:'Courier New',monospace;background:var(--s2);color:var(--au3);p
 </style>
 <style>
 /* visual no padrão da Avaliação de Desempenho */
-:root{--bg:#f5f1ea;--hdr:92px;--r:12px}
+:root{--bg:#f5f1ea;--r:12px}
+@media(min-width:1000px){:root{--hdr:92px}}
 body{font-family:'Manrope','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .card{box-shadow:0 1px 2px rgba(20,24,40,.05),0 6px 20px rgba(20,24,40,.06)}
 @media(min-width:1000px){
@@ -446,6 +447,49 @@ body{font-family:'Manrope','Segoe UI',system-ui,sans-serif;font-variant-numeric:
  .chipbar .cnav.on{color:#e7bd7c;background:rgba(255,255,255,.08);box-shadow:none}
  .main{margin-left:0;margin-top:var(--hdr)}
 }
+</style>
+<style>
+.mi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-right:6px;vertical-align:-3px}
+.card{border:1px solid var(--s3);border-radius:12px}
+.pghdr h1{font-size:24px;letter-spacing:-.02em}
+input:not([type=checkbox]):focus,select:focus,textarea:focus{outline:none;border-color:var(--au);box-shadow:0 0 0 3px var(--aub)}
+button:focus-visible{outline:2px solid var(--au2);outline-offset:2px}
+.btn{border-radius:8px;transition:filter .15s,transform .15s}.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+table th{background:var(--s2);font-size:11px;font-weight:700;color:var(--tx2)}
+table tbody tr:hover td{background:rgba(184,144,31,.06)}
+#aoVivo{position:fixed;right:16px;bottom:14px;z-index:200;font-size:11px;background:var(--s1);border:1px solid var(--s3);border-radius:20px;padding:5px 11px;color:var(--tx2);display:none}
+#aoVivo::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--og);margin-right:6px}
+#aoVivo.ok::before{background:var(--gn)}
+@media(min-width:1000px) and (max-width:1600px){.chipbar .cnav{padding:0 7px;font-size:11.5px}.chipbar .mi{display:none}}
+@media print{#aoVivo{display:none!important}}
+</style>
+<style>
+/* ajuste de tela e painel */
+html,body{overflow-x:hidden}
+.main{min-width:0}
+.page{max-width:none;width:100%;box-sizing:border-box;padding:18px 24px}
+.table-wrap,.tbl-wrap,.card{max-width:100%}.card{overflow-x:auto}
+.chart-card{min-width:0;display:flex;flex-direction:column;border-radius:12px;box-shadow:0 1px 2px rgba(20,24,40,.05),0 6px 20px rgba(20,24,40,.06)}
+#p-dash .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+#p-dash .dash-charts3{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:stretch}
+#p-dash .dash-bottom2{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:stretch}
+#p-dash .card{margin-bottom:0}
+#p-dash .dash-filters select{min-width:240px;max-width:100%}
+@media(max-width:600px){.page{padding:12px}#p-dash .dash-charts3{grid-template-columns:1fr}#p-dash .dash-filters>div,#p-dash .dash-filters select{width:100%;min-width:0!important}}
+</style>
+<style>
+/* movimento e acessibilidade */
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#p-dash.active .card,#p-dash.active .kgrid>*,#p-dash.active .chart-card{animation:sobe .45s ease both}
+#p-dash.active .kgrid>*:nth-child(2),#p-dash.active .chart-card:nth-child(2){animation-delay:.08s}
+#p-dash.active .kgrid>*:nth-child(3),#p-dash.active .chart-card:nth-child(3){animation-delay:.16s}
+#p-dash.active .kgrid>*:nth-child(n+4){animation-delay:.24s}
+#p-dash .chart-card{transition:box-shadow .2s,transform .2s}#p-dash .chart-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(60,45,30,.12)}
+#p-dash .donut-wrap,#p-dash .gauge-wrap svg{animation:sobe .7s ease both}
+:root:not([data-theme="dark"]){--tx2:#4b515c;--tx3:#626773}
+#p-dash .sub,#p-dash .sub2,#p-dash .flbl,#p-dash .donut-sub{font-size:12px}
+#p-dash h4{font-size:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -496,17 +540,17 @@ body{font-family:'Manrope','Segoe UI',system-ui,sans-serif;font-variant-numeric:
 <!-- CHIP NAV BAR -->
 <div class="chipbar">
   <div class="snav-lbl">Menu Principal</div>
-  <button class="cnav" onclick="go('dash')" id="nb-dash">📊 Dashboard</button>
-  <button class="cnav rh-only" onclick="go('base')" id="nb-base">📂 Base FoRelaFunc2</button>
-  <button class="cnav rh-only" onclick="go('lanc')" id="nb-lanc">✏️ Lançar Verbas</button>
+  <button class="cnav" onclick="go('dash')" id="nb-dash"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-5M12 16V6M18 16v-8"/></svg>Dashboard</button>
+  <button class="cnav rh-only" onclick="go('base')" id="nb-base"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg>Base FoRelaFunc2</button>
+  <button class="cnav rh-only" onclick="go('lanc')" id="nb-lanc"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Lançar Verbas</button>
   <div class="snav-lbl">Gestão de Pessoal</div>
-  <button class="cnav rh-only" onclick="go('coprt')" id="nb-coprt">🤝 Coparticipação</button>
-  <button class="cnav" onclick="go('metas')" id="nb-metas">🎯 Carta de Metas</button>
-  <button class="cnav rh-only" onclick="go('conta')" id="nb-conta">🏦 Abertura de Conta</button>
-  <button class="cnav rh-only" onclick="go('hist')" id="nb-hist">📋 Histórico</button>
+  <button class="cnav rh-only" onclick="go('coprt')" id="nb-coprt"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 19c0-7 12-7 12 0M17 8v6M14 11h6"/></svg>Coparticipação</button>
+  <button class="cnav" onclick="go('metas')" id="nb-metas"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 110-18 9 9 0 010 18zM12 16a4 4 0 110-8 4 4 0 010 8z"/></svg>Carta de Metas</button>
+  <button class="cnav rh-only" onclick="go('conta')" id="nb-conta"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M12 10v8M19 10v8M3 20h18"/></svg>Abertura de Conta</button>
+  <button class="cnav rh-only" onclick="go('hist')" id="nb-hist"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 110-18 9 9 0 010 18zM12 7v5l4 2"/></svg>Histórico</button>
   <div class="snav-lbl rh-only">Administração</div>
-  <button class="cnav rh-only" onclick="go('mix')" id="nb-mix">📤 Exportar MIX</button>
-  <button class="cnav rh-only" onclick="go('usuarios')" id="nb-usuarios">👥 Usuários</button>
+  <button class="cnav rh-only" onclick="go('mix')" id="nb-mix"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/></svg>Exportar MIX</button>
+  <button class="cnav rh-only" onclick="go('usuarios')" id="nb-usuarios"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-8 16-8 16 0"/></svg>Usuários</button>
 </div>
 
 <div class="main">
@@ -1051,7 +1095,8 @@ async function atualizar(){
 }
 function ligarAoVivo(){
   if(canal)return;
-  canal=SB.channel('dp').on('postgres_changes',{event:'*',schema:'public',table:'bfrh_dados'},()=>agendar(1200)).subscribe();
+  canal=SB.channel('dp').on('postgres_changes',{event:'*',schema:'public',table:'bfrh_dados'},()=>agendar(1200)).subscribe(st=>{let e=document.getElementById('aoVivo');if(!e){e=document.body.appendChild(document.createElement('div'));e.id='aoVivo';}
+    const ok=st==='SUBSCRIBED';e.style.display='block';e.className=ok?'ok':'';e.textContent=ok?'Ao vivo':'Reconectando…';if(ok)agendar(300);});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)agendar(300);});
   setInterval(()=>{if(!document.hidden)atualizar();},60000);
   document.querySelector('.main').addEventListener('input',e=>{if(e.target.closest('table'))sujo=true;});
@@ -2467,6 +2512,15 @@ function savCfgIndInd(){
 }
 document.getElementById('moCfgIndInd').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
 SB.auth.getSession().then(({data})=>{if(data.session)entrar(data.session.user.id);});
+</script>
+<script>
+// acessibilidade e contagem animada do painel
+(()=>{const q=id=>document.getElementById(id),k=q('dashKpi');
+for(const [id,t] of [['dFil','Filtrar por filial'],['dDep','Filtrar por departamento']])q(id)?.setAttribute('aria-label',t);
+document.querySelectorAll('.dash-clickable').forEach(c=>{c.tabIndex=0;c.setAttribute('role','button');c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});});
+if(!k||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+new MutationObserver(()=>{const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const el=n,txt=n.nodeValue.trim();if(!/^\d{1,5}$/.test(txt))continue;const fim=+txt,t0=performance.now();
+ const passo=t=>{const p=Math.max(0,Math.min(1,(t-t0)/600));el.nodeValue=String(Math.round(fim*p));if(p<1)requestAnimationFrame(passo);};requestAnimationFrame(passo);}}).observe(k,{childList:true});})();
 </script>
 </body>
 </html>
